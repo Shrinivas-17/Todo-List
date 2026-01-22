@@ -24,23 +24,28 @@ function createTask(text) {
 
     const editBtn = document.createElement('button');
     editBtn.classList.add('edit-btn');
+    editBtn.textContent = '✎';
+    editBtn.dataset.mode = 'edit';
 
     const deleteBtn = document.createElement('button');
     deleteBtn.classList.add('delete-btn');
+    deleteBtn.textContent = '🗑';
 
-    // Events
+    // Complete checkbox
     checkbox.addEventListener('change', () => {
         li.classList.toggle('completed', checkbox.checked);
         updateProgress();
     });
 
+    // Delete task
     deleteBtn.addEventListener('click', () => {
         li.remove();
         updateProgress();
     });
 
+    // Edit / Save
     editBtn.addEventListener('click', () => {
-        if (editBtn.textContent === "✎") {
+        if (editBtn.dataset.mode === 'edit') {
             // Switch to edit mode
             const input = document.createElement('input');
             input.type = 'text';
@@ -49,16 +54,24 @@ function createTask(text) {
 
             li.replaceChild(input, span);
             input.focus();
+            input.select();
 
-            editBtn.textContent = "✓";
-        } else {
-            // Save changes
+            editBtn.textContent = '✓';
+            editBtn.dataset.mode = 'save';
+        } 
+        else {
+            // Save edited text
             const input = li.querySelector('.edit-input');
-            if (input && input.value.trim()) {
-                span.textContent = input.value.trim();
+            if (input) {
+                const newText = input.value.trim();
+                if (newText) {
+                    span.textContent = newText;
+                }
+                li.replaceChild(span, input);
             }
-            li.replaceChild(span, input);
-            editBtn.textContent = "✎";
+
+            editBtn.textContent = '✎';
+            editBtn.dataset.mode = 'edit';
         }
     });
 
